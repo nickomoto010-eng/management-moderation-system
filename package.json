@@ -1,0 +1,9 @@
+{
+  "name": "management-moderation-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Discord moderation bot and executive dashboard",
+  "engines": { "node": ">=20" },
+  "scripts": { "bot": "node bot/src/index.js", "deploy:commands": "node bot/src/deploy-commands.js", "db:init": "node bot/src/init-db.js" },
+  "dependencies": { "discord.js": "^14.19.3", "dotenv": "^16.4.7", "pg": "^8.13.1" }
+}
