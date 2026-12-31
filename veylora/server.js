@@ -62,7 +62,9 @@ async function fetchGuildMember(userId){
   return r.json();
 }
 async function roleAccess(memberRoles, minimumRoleId, g) {
-  if(!minimumRoleId) return memberRoles.some(id=>adminRoles.includes(id));
+  // Explicit dashboard administrators always retain access, regardless of the selected threshold.
+  if(memberRoles.some(id=>adminRoles.includes(id))) return true;
+  if(!minimumRoleId) return false;
   const roles=await g.roles.fetch();
   const minimum=roles.get(minimumRoleId);
   if(!minimum) return memberRoles.some(id=>adminRoles.includes(id));
