@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: veylora-cafe-dashboard
+    runtime: node
+    region: singapore
+    plan: starter
+    rootDir: veylora
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        value: "1588053448224673883"
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DISCORD_REDIRECT_URI
+        sync: false
+      - key: DISCORD_GUILD_ID
+        value: "1585897572747317250"
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: VEYLoRA_ADMIN_ROLE_IDS
+        value: "1585898474547970210,1585898403320037377,1585898551689347183,1585898636804497418"
