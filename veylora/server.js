@@ -79,12 +79,23 @@ app.get('/auth/discord/callback', async (req, res) => {
   } catch (error) { console.error('OAuth callback:', error.message); res.status(500).send('Discord verification failed. Please contact a Veylora administrator.'); }
 });
 
-function requireUser(req, res, next) {
+async function requireUser(req, res, next) {
   if (!req.session.user) return res.status(401).json({ error: 'Please sign in with Discord.' });
-  next();
+  try {
+    const member = await fetchGuildMember(req.session.user.id);
+    const currentRoles = member?.roles || [];
+    const stillAuthorized = currentRoles.some(id => allowedRoles.includes(id));
+    if (!stillAuthorized) {
+      return req.session.destroy(() => res.status(403).json({ error: 'Your management role is no longer authorized.' }));
+    }
+    req.session.user.roles = currentRoles;
+    req.session.user.isAdmin = currentRoles.some(id => adminRoles.includes(id));
+    next();
+  } catch (error) { console.error('Role recheck:', error.message); res.status(503).json({ error: 'Could not verify your Discord roles. Try again shortly.' }); }
 }
 app.get('/api/session', (req, res) => res.json({ authenticated: Boolean(req.session.user), user: req.session.user || null }));
 app.get('/api/health', (req, res) => res.json({ service: 'Veylora Cafe Dashboard', status: 'online' }));
 app.post('/auth/logout', requireUser, (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get('/api/dashboard', requireUser, (req, res) => res.json({ message: 'Veylora Cafe dashboard access verified.', user: req.session.user }));
+app.get('/dashboard', requireUser, (req, res) => res.sendFile(require('path').join(__dirname, 'public', 'dashboard.html')));
 app.listen(PORT, () => console.log(`Veylora dashboard listening on port ${PORT}`));
